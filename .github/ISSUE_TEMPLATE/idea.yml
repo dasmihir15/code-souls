@@ -1,0 +1,15 @@
+name: Feature or musical idea
+description: Suggest a new way to hear or explore code.
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe who would benefit and what they would hear or see.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: A small example
+      description: Please use synthetic code or a public example you have permission to share.

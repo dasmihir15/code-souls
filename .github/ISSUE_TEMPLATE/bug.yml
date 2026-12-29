@@ -1,0 +1,27 @@
+name: Bug or playback problem
+description: Report a reproducible issue with a score, command or the player.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use a small public example. Remove private source, paths and credentials.
+        For security concerns, see [SECURITY.md](https://github.com/dasmihir15/code-souls/blob/main/SECURITY.md).
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the command or player steps, the example name, and a timestamp if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and what did you expect?
+      description: For music, mention the key, style and layers.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, commit or version, Python, FFmpeg, compiler and browser as applicable.

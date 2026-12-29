@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 308" width="880" height="308" role="img" aria-labelledby="title desc">
+  <title id="title">Sorting Variations · E minor · 80 BPM</title>
+  <desc id="desc">The original and rewritten merge sorts share eight notes. The seventh rises from A to B. Quicksort shares the first function’s name but has a different melody.</desc>
+  <rect width="880" height="308" rx="16" fill="#141719"/>
+  <g font-family="system-ui, sans-serif" fill="#f4f3ee">
+    <text x="27" y="35" font-size="16" font-weight="bold" letter-spacing="2">SORTING VARIATIONS</text>
+    <text x="851" y="35" text-anchor="end" font-size="15" fill="#bad1c5">E minor  ·  80 BPM</text>
+    <path d="M26 51H854M26 133H854M26 215H854" stroke="#343a3c"/>
+    <rect x="678" y="59" width="39" height="148" rx="12" fill="#403627"/>
+    <text x="27" y="88" font-size="19" font-weight="600">Merge sort</text>
+    <text x="27" y="110" font-family="monospace" font-size="15" fill="#b4bfc3">0:00  ·  order()</text>
+    <polyline points="344,109 403,99 462,79 521,69 580,79 639,69 698,89 757,99 816,109" stroke="#b0edce" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="344" cy="109" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="344" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">E</text>
+    <circle cx="403" cy="99" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="403" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">G</text>
+    <circle cx="462" cy="79" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="462" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">B</text>
+    <circle cx="521" cy="69" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="521" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">D</text>
+    <circle cx="580" cy="79" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="580" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">B</text>
+    <circle cx="639" cy="69" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="639" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">D</text>
+    <circle cx="698" cy="89" r="5" fill="#ffca80" stroke="#141719" stroke-width="1.6"/>
+    <text x="698" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#ffca80">A</text>
+    <circle cx="757" cy="99" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="757" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">G</text>
+    <circle cx="816" cy="109" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="816" y="128" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">E</text>
+    <text x="27" y="170" font-size="19" font-weight="600">Merge sort rewritten</text>
+    <text x="27" y="192" font-family="monospace" font-size="15" fill="#b4bfc3">0:24  ·  weave()</text>
+    <polyline points="344,191 403,181 462,161 521,151 580,161 639,151 698,161 757,181 816,191" stroke="#b0edce" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="344" cy="191" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="344" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">E</text>
+    <circle cx="403" cy="181" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="403" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">G</text>
+    <circle cx="462" cy="161" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="462" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">B</text>
+    <circle cx="521" cy="151" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="521" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">D</text>
+    <circle cx="580" cy="161" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="580" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">B</text>
+    <circle cx="639" cy="151" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="639" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">D</text>
+    <circle cx="698" cy="161" r="5" fill="#ffca80" stroke="#141719" stroke-width="1.6"/>
+    <text x="698" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#ffca80">B</text>
+    <circle cx="757" cy="181" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="757" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">G</text>
+    <circle cx="816" cy="191" r="5" fill="#b0edce" stroke="#141719" stroke-width="1.6"/>
+    <text x="816" y="210" font-family="monospace" font-size="14" text-anchor="middle" fill="#b0edce">E</text>
+    <text x="27" y="252" font-size="19" font-weight="600">Quicksort</text>
+    <text x="27" y="274" font-family="monospace" font-size="15" fill="#b4bfc3">0:48  ·  order()</text>
+    <polyline points="344,243 403,233 462,253 521,273 580,263 639,273 698,253 757,243 816,263" stroke="#bfaaf5" fill="none" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="344" cy="243" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="344" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">B</text>
+    <circle cx="403" cy="233" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="403" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">D</text>
+    <circle cx="462" cy="253" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="462" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">A</text>
+    <circle cx="521" cy="273" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="521" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">E</text>
+    <circle cx="580" cy="263" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="580" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">G</text>
+    <circle cx="639" cy="273" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="639" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">E</text>
+    <circle cx="698" cy="253" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="698" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">A</text>
+    <circle cx="757" cy="243" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="757" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">B</text>
+    <circle cx="816" cy="263" r="5" fill="#bfaaf5" stroke="#141719" stroke-width="1.6"/>
+    <text x="816" y="292" font-family="monospace" font-size="14" text-anchor="middle" fill="#bfaaf5">G</text>
+  </g>
+</svg>
