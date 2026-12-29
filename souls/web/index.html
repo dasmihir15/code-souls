@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121314" />
+    <title>Code Souls — Source code in music</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/player.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <div class="logo">
+          <svg viewBox="0 0 40 36" aria-hidden="true">
+            <path d="M2 15v6m6-12v18M14 3v30m6-22v14m6-19v24m6-19v14m6-10v6" /></svg
+          >Code Souls
+        </div>
+        <div class="actions">
+          <button id="live" aria-pressed="false" hidden><span class="dot"></span> Live</button
+          ><button id="about" data-icon="help">How it works</button
+          ><button id="new" aria-label="New composition" class="primary" data-icon="plus">
+            New composition
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div role="alert" id="error" hidden></div>
+      <section class="stage" aria-label="Music player">
+        <div class="sleeve" aria-hidden="true">
+          <div class="vinyl"><div></div></div>
+          <canvas id="art" height="860" width="860"></canvas>
+        </div>
+        <div class="deck">
+          <div class="row mode-row">
+            <div class="eyebrow"><span class="dot"></span><span id="mode">Symphonic</span></div>
+            <div class="exports">
+              <button id="export" data-icon="download" aria-expanded="false" aria-controls="downloads">
+                Export <span data-icon="down"></span>
+              </button>
+              <div id="downloads" hidden>
+                <a id="mp3" data-icon="music" download>MP3 <small></small></a>
+                <a id="mid" data-icon="keys" download>MIDI <small>Score</small></a>
+                <a id="json" data-icon="code" download>JSON <small>Cues</small></a>
+              </div>
+            </div>
+          </div>
+          <h1 id="title">Loading…</h1>
+          <div id="editions" role="group" aria-label="Recording" hidden>
+            <button id="latest" aria-pressed="true">New score</button>
+            <button id="classic" aria-pressed="false">Old score</button>
+            <button id="open-album" aria-pressed="false" aria-controls="album-view">Album</button>
+          </div>
+          <div id="now-track" hidden aria-live="polite"></div>
+          <div class="meta">
+            <span data-icon="code" id="language">Python</span><span data-icon="lines" id="lines"></span>
+            <span data-icon="tempo" id="bpm"></span>
+          </div>
+          <div id="styles" role="group" aria-label="Style" hidden>
+            <span data-icon="styles">Style</span>
+          </div>
+          <div class="tuning" role="group" aria-label="Musical key" aria-busy="false">
+            <label for="key" data-icon="music">Key</label>
+            <div class="tonic">
+              <select id="key" disabled>
+                <option value="C">C</option>
+                <option value="C♯">C♯ / D♭</option>
+                <option value="D">D</option>
+                <option value="E♭">D♯ / E♭</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="F♯">F♯ / G♭</option>
+                <option value="G">G</option>
+                <option value="A♭">G♯ / A♭</option>
+                <option value="A">A</option>
+                <option value="B♭">A♯ / B♭</option>
+                <option value="B">B</option>
+              </select>
+              <span data-icon="down"></span>
+            </div>
+            <div class="quality" role="group" aria-label="Scale">
+              <button id="minor" aria-pressed="true" disabled>Minor</button>
+              <button id="major" aria-pressed="false" disabled>Major</button>
+            </div>
+            <button id="restore-key" data-icon="restore" aria-label="Restore original key" disabled>
+              <span>Reset</span>
+            </button>
+          </div>
+          <div id="layers" role="group" aria-label="Instrument layers" hidden>
+            <span>Layers</span>
+          </div>
+          <div id="key-status" role="status" class="sr-only"></div>
+          <div id="live-status" hidden role="status"></div>
+          <div id="versions" hidden>
+            <span aria-label="Requests releases"
+              ><button id="earlier"></button><button id="current"></button
+            ></span>
+            <button id="change" data-icon="play">Hear the change</button>
+          </div>
+          <div class="timeline">
+            <canvas aria-hidden="true" id="wave"></canvas>
+            <input
+              id="seek"
+              type="range"
+              aria-label="Seek through track"
+              min="0"
+              max="100"
+              value="0"
+              step="0.01"
+            />
+          </div>
+          <div class="row time"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+          <div class="row transport">
+            <div>
+              <button id="prev" data-icon="previous" aria-label="Previous composition"></button>
+              <button id="play" data-icon="play" aria-label="Play" disabled></button>
+              <button id="next" data-icon="next" aria-label="Next composition"></button>
+              <button
+                id="repeat"
+                data-icon="repeat"
+                aria-label="Repeat composition"
+                aria-pressed="false"
+              ></button>
+            </div>
+            <div>
+              <button id="mute" data-icon="volume" aria-label="Mute"></button
+              ><input
+                type="range"
+                id="volume"
+                min="0"
+                max="1"
+                step="0.01"
+                value=".8"
+                aria-label="Volume"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <audio id="audio" preload="metadata"></audio>
+      <section id="trace" aria-label="Source timeline">
+        <div id="passages" role="group" aria-label="Jump to a language" hidden></div>
+        <button id="inspect" class="row" aria-controls="score" aria-expanded="false">
+          <span class="source"
+            ><span data-icon="file"></span><span id="file"></span><span data-icon="right"></span
+            ><strong id="function"></strong
+          ></span>
+          <span id="detail"></span><span id="view">View score <span data-icon="down"></span></span>
+        </button>
+        <div id="score" hidden>
+          <div class="score-head"><span id="instrumentation"></span><span id="origin"></span></div>
+          <p id="arrangement" hidden></p>
+          <div id="subject" hidden>
+            <svg id="contour" viewBox="0 0 208 56" role="img">
+              <path d="M8 8h192M8 18h192M8 28h192M8 38h192M8 48h192" />
+              <polyline id="melody"></polyline>
+              <g id="points"></g>
+            </svg>
+            <div>
+              <strong>Main theme</strong><span id="variation"></span>
+              <p id="reason"></p>
+            </div>
+          </div>
+          <div class="parts">
+            <div id="cues" aria-label="Jump to phrase"></div>
+            <div class="snippet">
+              <div id="context"></div>
+              <pre id="snippet" tabindex="0"></pre>
+            </div>
+          </div>
+          <p id="warnings" hidden></p>
+        </div>
+      </section>
+      <section id="album-view" aria-labelledby="album-label" hidden>
+        <div class="row">
+          <div>
+            <h2 id="album-label">Album</h2>
+            <p id="album-stats"></p>
+          </div>
+          <a id="album-zip" download data-icon="download">Download album</a>
+        </div>
+        <div id="tracklist" role="group" aria-label="Album tracks"></div>
+        <p id="album-warnings" hidden></p>
+      </section>
+      <section class="library">
+        <div class="row">
+          <h2>Library <span id="count"></span></h2>
+          <div class="switch">
+            <button data-icon="grid" id="grid" aria-pressed="true" aria-label="Cover view"></button
+            ><button data-icon="list" id="list" aria-pressed="false" aria-label="List view"></button>
+          </div>
+        </div>
+        <div id="records"></div>
+      </section>
+      <footer><span>Code Souls</span><span>Composed locally from source</span></footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <button class="close" aria-label="Close" data-icon="close"></button>
+      <h2 id="guide-title">How it works</h2>
+      <p>
+        Live follows a folder selected at server startup. Click Live and press Play. A new take blends in
+        at a phrase boundary after your changes settle. Choose a library track to leave Live.
+      </p>
+      <p>
+        Code Souls reads Python, JavaScript, TypeScript, Rust, Go, Java, C, C++, C# and Swift on this
+        computer. It never runs your code.
+      </p>
+      <h3 data-icon="music">The algorithm shapes the tune</h3>
+      <p>
+        Operations, input order and control flow shape a nine-note theme. In View score, the dots trace
+        its shape. Higher dots mean higher positions in the current chord’s five-note palette.
+        Hollow dots leave space for other instruments.
+      </p>
+      <p>
+        In Ten Languages, each version of Fibonacci plays the same theme with a different lead.
+        Choose Original and tap a language to jump to it. View score compares all nine positions
+        with the opening, including positions left silent for an echo.
+      </p>
+      <p>
+        Try Sorting Variations in Original. At 0:24, a rewrite of merge sort changes just the seventh
+        note of the opening. At 0:48, quicksort takes the first function’s name and plays a new tune.
+      </p>
+      <h3 data-icon="repeat">Structure shapes the ensemble</h3>
+      <p>
+        A loop can repeat a harp figure. A recursive call can send a little echo back.
+        When the code divides a problem in two, listen for two voices moving apart and meeting again.
+      </p>
+      <h3 data-icon="styles">Try a different band</h3>
+      <p>
+        Choose Classical, Jazz, Blues, Rock or EDM under the title. The tempo can change, but
+        you stay on the same beat. Tap the layer names to bring instruments in or out.
+        Original returns to the saved arrangement and keeps your selected key.
+      </p>
+      <h3 data-icon="keys">Change the key</h3>
+      <p>
+        Choose a note under the title and switch between Minor and Major while listening.
+        The whole ensemble changes together, keeping the tempo and your place in the piece.
+        Reset restores the original key. Exports include the style, key and layers you hear.
+      </p>
+      <h3 data-icon="file">Choose a recording</h3>
+      <p>
+        A symphony gives you the whole project in under eight minutes. New scores group related files
+        and let functions answer their callers. Tests and examples can shape the accompaniment.
+        On the six repository recordings, switch between New score and Old score to compare the same
+        release at the same fraction of each recording.
+      </p>
+      <p>
+        Album gives each subsystem its own track, including separate tracks for tests and examples
+        where present. Use Next and Previous to move through the album. Download album saves the
+        original tracks, MIDI, scores and a playlist together.
+      </p>
+      <p>
+        Literal mode gives a small Python algorithm a beat for every four tokens.
+        Try both versions of Fibonacci in the library.
+      </p>
+      <p class="fine">
+        Use Space to play or pause and the arrow keys to skip five seconds when the player has focus.
+      </p>
+    </dialog>
+    <dialog id="composer" aria-labelledby="compose-title">
+      <button class="close" aria-label="Close" data-icon="close"></button>
+      <h2 id="compose-title">New composition</h2>
+      <form id="form">
+        <label for="name">Title</label>
+        <input id="name" type="text" maxlength="80" placeholder="Untitled" autocomplete="off" />
+        <div class="tabs">
+          <button type="button" aria-pressed="true" id="paste" data-icon="code">Paste</button>
+          <button type="button" id="choose" data-icon="file">Files</button
+          ><button type="button" id="folder" data-icon="folder">Folder</button
+          ><button type="button" id="github" data-icon="code">GitHub</button>
+        </div>
+        <input
+          type="file"
+          id="files"
+          accept=".py,.js,.jsx,.cjs,.mjs,.ts,.tsx,.rs,.go,.java,.c,.h,.cpp,.cc,.cxx,.hpp,.hh,.hxx,.C,.H,.cs,.swift"
+          multiple
+          hidden
+        /><input type="file" webkitdirectory multiple id="directory" hidden />
+        <div id="remote" hidden>
+          <label for="repo">Public GitHub repository</label
+          ><input id="repo" type="text" placeholder="https://github.com/owner/repository" />
+          <p class="fine">
+            Downloads the default branch from GitHub. Only supported source files are read. Maximum
+            archive size is 32 MiB.
+          </p>
+        </div>
+        <select id="syntax" aria-label="Language">
+          <option value="py">Python</option>
+          <option value="js">JavaScript</option>
+          <option value="ts">TypeScript</option>
+          <option value="rs">Rust</option>
+          <option value="go">Go</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="cs">C#</option>
+          <option value="swift">Swift</option>
+        </select>
+        <textarea
+          id="code"
+          spellcheck="false"
+          aria-label="Source code"
+          placeholder="Paste your code here…"
+        ></textarea>
+        <div id="selection" hidden></div>
+        <div class="options">
+          <label
+            >Mode<select id="method">
+              <option value="symphonic">Symphonic</option>
+              <option value="album">Album by subsystem</option>
+              <option value="literal">Literal (Python only)</option>
+            </select></label
+          >
+          <label
+            >Tempo<select id="speed">
+              <option value="">Automatic</option>
+              <option>72</option>
+              <option>80</option>
+              <option>88</option>
+              <option>96</option>
+              <option>108</option>
+              <option>120</option>
+            </select></label
+          >
+        </div>
+        <p id="hint" class="fine"></p>
+        <p id="progress" role="status" hidden></p>
+        <p id="problem" role="alert" hidden></p>
+        <button type="submit" id="create" class="primary" data-icon="music">Compose</button>
+        <small
+          >Your code stays local. The player saves audio, MIDI and score details including names and
+          token labels. Full source is available only in this tab.</small
+        >
+      </form>
+    </dialog>
+    <dialog id="remove" aria-labelledby="remove-title">
+      <h2 id="remove-title">Delete composition?</h2>
+      <p id="remove-message"></p>
+      <div class="actions">
+        <button class="cancel">Cancel</button><button id="confirm" class="primary">Delete</button>
+      </div>
+    </dialog>
+  </body>
+</html>

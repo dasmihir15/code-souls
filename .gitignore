@@ -1,0 +1,39 @@
+# Local plans and personal documents. Put private files of any type in .private/.
+/.private/
+/personal-docs/
+/private/
+/personal/
+/notes/
+/docs/private/
+/docs/personal/
+/docs/notes/
+plans/
+planning/
+# Match planning documents on case-sensitive filesystems.
+[Pp][Ll][Aa][Nn].md
+[Pp][Ll][Aa][Nn][Ss].md
+[Pp][Ll][Aa][Nn][Nn][Ii][Nn][Gg].md
+[Pp][Ll][Aa][Nn][_-]*.md
+*[_-][Pp][Ll][Aa][Nn].md
+[Nn][Oo][Tt][Ee][Ss].md
+[Pp][Rr][Ii][Vv][Aa][Tt][Ee].md
+[Pp][Ee][Rr][Ss][Oo][Nn][Aa][Ll].md
+[Pp][Ee][Rr][Ss][Oo][Nn][Aa][Ll][_-]*.md
+*.private.*
+*.personal.*
+*.local.md
+
+# Local configuration
+.env
+.env.*
+!.env.example
+.venv/
+
+# Build products, downloaded sources and local recordings
+__pycache__/
+*.pyc
+.DS_Store
+.build/
+renders/
+/out/
+.ruff_cache/

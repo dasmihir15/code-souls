@@ -1,0 +1,6 @@
+fn sequence(n: u64) -> u64 {
+    match n {
+        0 | 1 => n,
+        _ => sequence(n - 1) + sequence(n - 2),
+    }
+}
