@@ -115,6 +115,24 @@ class TenLanguages(unittest.TestCase):
             write.assert_called_once()
             self.assertEqual(write.call_args.args[0].title, "Ten Languages")
 
+    def test_module_cues_end_on_the_last_source_line(self):
+        examples = {
+            "values.swift": "let answer = 42",
+            "values.cpp": "constexpr int answer = 42;",
+            "values.ts": "const answer = 42;",
+            "values.go": "package values",
+        }
+        for name, source in examples.items():
+            for ending in ("", "\n", "\r\n"):
+                with self.subTest(name=name, ending=ending):
+                    score = compile_score({name: source + ending})
+                    self.assertEqual(score.cues[0]["kind"], "module")
+                    self.assertEqual((score.cues[0]["line"], score.cues[0]["end"]), (1, 1))
+        header = compile_score({"unit.cpp": '#include "values.h"\n'})
+        self.assertEqual(header.cues[0]["end"], 1)
+        score = compile_score({"values.swift": "let a = 1\nlet b = a + 1\n"})
+        self.assertEqual(score.cues[0]["end"], 2)
+
     def test_same_algorithm_different_identifiers_and_syntax(self):
         for file in sorted(STUDY.glob("*.*")):
             with self.subTest(path=file.name):

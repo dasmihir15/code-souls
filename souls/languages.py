@@ -196,9 +196,13 @@ class Scope(Bindings):
 
 
 def inspect_scope(path, owner, name, body, kind, language, *, fragments=None):
-    v = Voice(
-        path, name, owner.start_point.row + 1, owner.end_point.row + 1, kind, b"", language=language
-    )
+    first, last = (fragments[0], fragments[-1]) if fragments else (owner, owner)
+    line = first.start_point.row + 1
+    # Tree-sitter uses exclusive end points. Column zero after a newline
+    # belongs to the following line, which can be past the end of the file.
+    end = last.end_point
+    final_line = max(line, end.row + int(end.column > 0))
+    v = Voice(path, name, line, final_line, kind, b"", language=language)
     bindings = Scope(v, owner)
     v.asynchronous = any(c.type in ("async", "async_modifier") for c in owner.children)
     if body.type == "block" and body.named_child_count:
@@ -206,9 +210,6 @@ def inspect_scope(path, owner, name, body, kind, language, *, fragments=None):
         if tail.type in IDS:
             bindings.results.add(text(tail))
     digest = hashlib.blake2s()
-    if fragments:
-        v.line = fragments[0].start_point.row + 1
-        v.end = fragments[-1].end_point.row + 1
     walk = chain.from_iterable(nodes(part, True) for part in fragments or (body,))
     for node, depth, loop in walk:
         if node.type in (
