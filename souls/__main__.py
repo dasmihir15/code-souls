@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 from .albums import render_album
-from .catalog import build_editions, build_examples
+from .catalog import build_examples
 from .collection import album_tracks
 from .compare import compare
 from .compose import compile_score
@@ -30,7 +30,7 @@ def main():
     album.add_argument(
         "--repositories",
         action="store_true",
-        help="Download and render six pinned GitHub releases as separate tracks",
+        help="Download and render six pinned GitHub releases as symphonies and subsystem albums",
     )
     album.add_argument("--replace", action="store_true", help="Rebuild existing examples")
     render = commands.add_parser("render", help="Compose from a file, folder, or public GitHub URL")
@@ -88,8 +88,6 @@ def main():
             compare(args)
         elif args.command == "examples":
             build_examples(args.libraries, args.replace, include_repositories=args.repositories)
-            if args.repositories:
-                build_editions(args.replace)
         elif args.command == "history":
             score = history(args.repo, args.title or args.repo.resolve().stem, args.steps)
             export(score, args.output, args.replace)

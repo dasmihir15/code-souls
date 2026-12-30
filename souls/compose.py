@@ -151,23 +151,9 @@ def play_literal(score, bpm):
 
 
 def groups(project):
-    voices = project.voices
-    if project.language_study:
-        return [[v] for v in voices for _ in range(2)]
-    if len(voices) <= 3 and project.lines < 350:
-        return [[v] for v in voices for _ in range(4)]
-    # Bound elapsed time independently of source size. Distribute remainders
-    # across the timeline so even the last module gets a vote.
-    size = max(2, min(17, math.ceil(project.lines / 560)))
-    slots = 4 * size
-    return [
-        voices[
-            i * len(voices) // slots : max(
-                i * len(voices) // slots + 1, (i + 1) * len(voices) // slots
-            )
-        ]
-        for i in range(slots)
-    ]
+    """Short studies repeat each scope. Repository groupings come from the planner."""
+    repeats = 2 if project.language_study else 4
+    return [[v] for v in project.voices for _ in range(repeats)]
 
 
 def feature(group):
@@ -229,8 +215,6 @@ def arrange(score, home, phrases=None):
             solo = feature(group)
             answer = next((v for v in group if v.answers), None)
             loop = next((v for v in group if v.loops), None)
-            if not timeline and movement % 3 == 2 and j == 0 and large:
-                solo = lead
             quote = solo.reply
             theme = solo.theme.steps
             divide = solo.theme.motion == "divide"
@@ -407,21 +391,20 @@ def coda(score, lead):
     score.note("b", start + 4.08, 74, 3.2, 0.21, 0.42)
 
 
-def compile_score(files, title="Untitled", mode="symphonic", bpm=None, home=None, *, legacy=False):
+def compile_score(files, title="Untitled", mode="symphonic", bpm=None, home=None):
     if mode not in ("symphonic", "literal"):
         raise ValueError("Choose symphonic or literal mode.")
     project = analyze(files, mode == "literal")
-    return arrange_project(project, title, mode, bpm, home, legacy=legacy)
+    return arrange_project(project, title, mode, bpm, home)
 
 
 def arrange_project(
-    project, title, mode="symphonic", bpm=None, home=None, phrases=None, *, legacy=False, part=None
+    project, title, mode="symphonic", bpm=None, home=None, phrases=None, *, part=None
 ):
     if bpm is not None and (type(bpm) is not int or not 72 <= bpm <= 128):
         raise ValueError("Tempo must be between 72 and 128 BPM.")
     if (
-        not legacy
-        and phrases is None
+        phrases is None
         and mode == "symphonic"
         and (
             part

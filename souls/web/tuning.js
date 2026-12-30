@@ -62,8 +62,7 @@ export function createTuning(transition, refresh, presets = {}) {
   }
 
   function downloads() {
-    const version = (track.earlier || track.repository ? ' ' + track.version : '') +
-      (track.classic ? ' — New score' : '')
+    const version = track.earlier || track.repository ? ' ' + track.version : ''
     const unchanged = active.key === track.key && active.style === original
     const suffix = unchanged ? '' : ' — ' + describe(active)
     for (const ext of ['mp3', 'mid', 'json']) {

@@ -5,7 +5,8 @@
 ### Initial release
 
 - Compose music from Python syntax trees or nine optional Tree-sitter grammars.
-- Follow the current function and its nine-note theme in a local player.
+- Shape repository melodies around recurring phrases, chord tones and answers between instruments.
+- Follow the current function and its performed melody in a local player.
 - Switch among five styles, 24 major and minor keys, and individual instrument layers.
 - Render a symphony, a subsystem album, a comparison or a history of Git snapshots.
 - Hear a new take after edits in Live mode.

@@ -5,7 +5,7 @@ import { createScore } from './score.js'
 import { livePlayer } from './live.js'
 import { createTransition } from './transition.js'
 import { createTuning } from './tuning.js'
-import { albumTime, compareTime, createEditions, locationOf, nameOf, resolveRecording } from './editions.js'
+import { albumTime, createEditions, locationOf, nameOf, resolveRecording } from './editions.js'
 
 let audio = $('audio')
 const covers = new Map()
@@ -28,7 +28,6 @@ let tracks = [],
   edition,
   playing
 const records = createEditions(changeRecording)
-let switchNumber = 0
 
 const mixWaves = createMixWaves((levels) => {
   playing.wave = levels
@@ -87,8 +86,7 @@ function refreshTransport() {
     button.setAttribute('aria-label', (pause ? 'Pause ' : 'Play ') + nameOf(tracks[i]))
   }
 }
-function select(t, play = false, files = null, handoff = false, take = t) {
-  switchNumber++
+function select(t, play = false, files = null, handoff = false) {
   records.cancel()
   track = t
   live.selected()
@@ -104,31 +102,17 @@ function select(t, play = false, files = null, handoff = false, take = t) {
     $('current').textContent = 'v' + t.version
   }
   $('art').getContext('2d').drawImage(cover(t, 860), 0, 0)
-  loadEdition(take, play, 0, files, handoff)
+  loadEdition(t, play, 0, files, handoff)
 }
-async function changeRecording(t, play) {
+function changeRecording(t, play) {
   if (!t || tuning.busy()) return
   records.cancel()
-  const job = ++switchNumber
   if (t.id === edition.id) {
     transition.cancel()
     if (play) toggle()
     return
   }
-  const compare = !t.trackNumber && !edition.trackNumber
-  if (!compare) {
-    loadEdition(t, play ?? !audio.paused, 0)
-    return
-  }
-  const from = playing
-  const to = tuning.perform(t)
-  try {
-    const swapped = await transition.swap(new Audio(tuning.url(t)),
-      seconds => compareTime(seconds, from, to), 260)
-    if (swapped && job === switchNumber) loadEdition(t, false, 0, null, true)
-  } catch {
-    if (job === switchNumber) problem('Could not load that score. The current recording is still selected.')
-  }
+  loadEdition(t, play ?? !audio.paused, 0)
 }
 function loadEdition(t, play, position, files, handoff = false) {
   if (!handoff) {
@@ -192,7 +176,7 @@ function step(by, automatic = false) {
     return records.playItem(items[(index + items.length) % items.length], play)
   }
   const next = tracks[(tracks.indexOf(track) + by + tracks.length) % tracks.length]
-  select(next, play, null, false, track.classic === edition && next.classic ? next.classic : next)
+  select(next, play)
 }
 function remove(t) {
   $('remove-message').textContent = 'Remove “' + nameOf(t) + '” and ' +
@@ -238,7 +222,7 @@ function shelf() {
       if (t.album) {
         const badge = document.createElement('span')
         badge.className = 'album-badge'
-        badge.textContent = t.classic ? '2 scores + album' : 'Album'
+        badge.textContent = t.repository ? 'Symphony + album' : 'Album'
         frame.append(badge)
       }
       b.append(frame, name, duration)
@@ -356,13 +340,13 @@ try {
   function openLink() {
     const linked = resolveRecording(tracks, location.hash.slice(1))
     if (!linked) return false
-    select(linked.track, false, null, false, linked.take)
-    if (linked.item && linked.item.id !== linked.take.id) records.playItem(linked.item, false)
+    select(linked.track)
+    if (linked.item && linked.item.id !== linked.track.id) records.playItem(linked.item, false)
     return true
   }
   window.addEventListener('hashchange', openLink)
   if (!openLink()) select(tracks.find((t) => t.id.startsWith('local/')) ||
-    tracks.find((t) => t.classic) || tracks.find((t) => t.id === 'fibonacci') || tracks[0])
+    tracks.find((t) => t.repository) || tracks.find((t) => t.id === 'fibonacci') || tracks[0])
 } catch (err) {
   problem('Could not load your library. ' + err.message)
 }

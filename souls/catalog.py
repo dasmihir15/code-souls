@@ -13,6 +13,7 @@ from .albums import read_album, render_album
 from .compare import differences, score_pair
 from .compose import compile_score
 from .languages import MissingGrammar
+from .orchestra import COMPILER
 from .render import BUILD, ROOT, export
 from .repository import archive_sources, download_archive
 from .source import sources
@@ -175,18 +176,24 @@ def complete(path):
     return all(path.with_suffix(ext).is_file() for ext in [".mp3", ".json", ".mid"])
 
 
+def current_recording(path):
+    if not complete(path):
+        return False
+    meta = json.loads(path.with_suffix(".json").read_bytes())
+    return meta.get("compiler") == COMPILER
+
+
 def build_examples(include_packages=False, replace=False, *, include_repositories=False):
     for name in TRACK_IDS:
-        if name == "history" or (name in PACKAGES and not include_packages):
+        if name == "history" or name in REPOSITORIES:
             continue
-        if name in REPOSITORIES and not include_repositories:
+        if name in PACKAGES and not include_packages:
             continue
         output = RENDERS / (name + ".mp3")
-        if complete(output) and not replace:
+        ready = current_recording if name in PACKAGES else complete
+        if not replace and ready(output):
             continue
         title = "Fibonacci · Literal" if name == "literal" else name.replace("_", " ").title()
-        if name in REPOSITORIES:
-            title = REPOSITORIES[name].title
         if name == "polyglot":
             title = "Three Languages"
         if name == "sorting":
@@ -202,7 +209,6 @@ def build_examples(include_packages=False, replace=False, *, include_repositorie
                     example(name, True),
                     title,
                     "literal" if name == "literal" else "symphonic",
-                    legacy=name in REPOSITORIES,
                 )
             except MissingGrammar:
                 # The local studies need no network. A Python-only installation
@@ -212,48 +218,28 @@ def build_examples(include_packages=False, replace=False, *, include_repositorie
                 raise
         print(f"Rendering {title} ({score.duration:.0f}s)", flush=True)
         meta = export(score, output, replace=True)
-        if name in REPOSITORIES:
-            release = REPOSITORIES[name]
-            meta.update(
-                repository=release.repo,
-                tag=release.tag,
-                version=release.version,
-                primaryLanguage=release.language,
-            )
         if name == "previous":
             meta.update(
                 change=block * 32 * 60 / score.bpm,
                 matched=matches,
                 current=current.project.fingerprint,
             )
-        if name == "previous" or name in REPOSITORIES:
             output.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False) + "\n")
     if include_repositories:
-        write_repository_playlist()
+        build_repositories(replace)
 
 
-def write_repository_playlist():
-    entries = ["#EXTM3U"]
-    for name, release in REPOSITORIES.items():
-        path = RENDERS / (name + ".mp3")
-        if complete(path):
-            duration = json.loads(path.with_suffix(".json").read_bytes())["duration"]
-            entries.extend(
-                (f"#EXTINF:{round(duration)},{release.title} {release.version}", path.name)
-            )
-    if len(entries) > 1:
-        (RENDERS / "Repository-Symphonies.m3u8").write_text("\n".join(entries) + "\n")
-
-
-def build_editions(replace=False):
+def build_repositories(replace=False):
+    """Keep each release's symphony and subsystem album in a single directory."""
     playlist = ["#EXTM3U"]
     for name, release in REPOSITORIES.items():
         folder = RENDERS / "editions" / name
         album = read_album(folder, "editions/" + name)
+        path = folder / "symphony.json"
         if (
             replace
             or not album
-            or not complete(folder / "symphony")
+            or not current_recording(path)
             or any(not complete(RENDERS / t["id"]) for t in album["tracks"])
         ):
             render_album(
@@ -264,14 +250,14 @@ def build_editions(replace=False):
                 source=name,
                 replace=folder.exists(),
             )
-        duration = json.loads((folder / "symphony.json").read_bytes())["duration"]
+        duration = json.loads(path.read_bytes())["duration"]
         playlist.extend(
             (
-                f"#EXTINF:{round(duration)},{release.title} {release.version} · New score",
+                f"#EXTINF:{round(duration)},{release.title} {release.version}",
                 f"editions/{name}/symphony.mp3",
             )
         )
-    (RENDERS / "New-Symphonies.m3u8").write_text("\n".join(playlist) + "\n")
+    (RENDERS / "Repository-Symphonies.m3u8").write_text("\n".join(playlist) + "\n")
 
 
 def recording(name):
@@ -306,13 +292,8 @@ def catalog():
             label = "editions/" + name
             album = read_album(RENDERS / label, label)
             if album and complete(RENDERS / label / "symphony"):
-                meta = recording(label + "/symphony")
-                if complete(path):
-                    original = recording(name)
-                    if original["fingerprint"] == meta["fingerprint"]:
-                        meta["classic"] = original
-                yield dict(meta, album=album)
-                continue
+                yield dict(recording(label + "/symphony"), album=album)
+            continue
         if path.name == "index.json":
             try:
                 yield personal_album(name)

@@ -52,7 +52,10 @@ def character(voices):
     r = {k: v / n for k, v in traits.items()}
     pulse = 42 * r["iteration"] + 36 * r["bits"] + 19 * r["math"]
     space = 44 * r["async"] + 14 * r["guards"] + 12 * r["nested"]
-    bpm = max(72, min(112, 84 + round(pulse - space + 5 * r["branches"])))
+    # Busy sections already articulate more notes. Compress the tempo range
+    # so they still have space to sing. Explicit BPM overrides bypass this.
+    tempo = 82 + round(0.55 * (pulse - space + 5 * r["branches"]))
+    bpm = max(72, min(98, tempo))
     color = 7 * r["calls"] - 8 * r["branches"] + 10 * r["bits"] - 12 * r["index"]
     shift = max(-4, min(5, round(color - 4 * r["guards"] + 7 * r["async"] - 1)))
     quality = "major" if r["bits"] + r["calls"] > r["branches"] + 0.30 else "minor"

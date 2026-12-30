@@ -502,19 +502,40 @@ test('waveform refresh ignores stale mixes and avoids rendering hidden or rapid 
   assert.equal(drawn.length, 2)
 })
 
-const { resolveRecording, locationOf, compareTime } = await import('../souls/web/editions.js')
+const { resolveRecording, locationOf } = await import('../souls/web/editions.js')
 
-test('deep links select each score or album track and preserve the relative position', () => {
-  const classic = { id: 'gson', duration: 417 }
+test('a release has one symphony and direct links to its album tracks', () => {
   const second = { id: 'editions/gson/02', trackNumber: 2 }
   const album = { id: 'editions/gson', tracks: [{ trackNumber: 1 }, second] }
-  const owner = { id: 'editions/gson/symphony', sourceId: 'gson', classic, album, duration: 321 }
-  assert.equal(resolveRecording([owner], 'gson').take, owner)
-  assert.equal(resolveRecording([owner], 'gson/old').take, classic)
+  const owner = { id: 'editions/gson/symphony', sourceId: 'gson', album }
+  assert.equal(resolveRecording([owner], 'gson').track, owner)
+  assert.equal(resolveRecording([owner], 'gson/old').track, owner)
+  assert.equal(locationOf(owner, owner), 'gson')
   assert.equal(resolveRecording([owner], 'gson/album').item.trackNumber, 1)
   assert.equal(resolveRecording([owner], locationOf(owner, second)).item, second)
-  assert.equal(compareTime(159, owner, classic), 207)
-  assert.equal(compareTime(416, classic, owner), 320)
+})
+
+test('the repository contour plots the performed scale degrees and follows the answer', () => {
+  controls.clear()
+  $('score').hidden = false
+  const view = createScore(() => {})
+  const cue = {
+    time: 0, file: 'a.py', name: 'run', line: 1, end: 1, detail: 'Theme',
+    theme: [0, 1, 3, 4, 3, 4, 2, 1, 0],
+    melody: [0, 2, 3, null, null, 7, 4, null, null],
+    pulse: [0, 0.5, 1.5, 2, 3, 4, 4.5, 5.5, 7],
+    beats: [0, 0.5, 1.5, null, null, 4, 4.5, null, null],
+  }
+  view.mount({ ...track, id: 'local/a', warnings: [], instruments: ['Piano'], bpm: 120, cues: [cue] },
+    { 'a.py': 'pass' })
+  assert.equal($('points').children[5].cy, '8')
+  assert.equal($('points').children[3].class, 'rest')
+  assert.match($('contour')['aria-label'], /1, 3, 4, rest, rest, 8/)
+  assert.equal($('melody').points.split(' ').length, 5)
+  view.update(1.1)
+  assert.equal($('points').children[3]['aria-current'], 'true')
+  view.update(2.1)
+  assert.equal($('points').children[5]['aria-current'], 'true')
 })
 
 test('album track list follows a new band and lets every track keep its own key', async () => {

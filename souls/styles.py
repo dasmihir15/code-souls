@@ -56,8 +56,8 @@ def split_bars(score):
         # In flowing passages the harp takes the pianist's left hand.
         harmony = []
         for t, voice, key, length, level, pan in events:
-            # Swift's bowed lead sits at +0.10, separate from the string bed.
-            if voice == "s" and pan != 0.1:
+            # Preserve bowed leads and replies, leaving out the string bed.
+            if voice == "s" and pan != 0.1 and abs(pan) < 0.5:
                 continue
             if (voice == "p" and length > 2 and pan <= 0) or (
                 voice == "h" and pan in (-0.16, -0.36)

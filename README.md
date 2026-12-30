@@ -43,11 +43,11 @@ python3.14 -m souls render examples/fibonacci -o out/fibonacci.mid
 
 Replace the example paths with your own. Stop an existing server before starting Live on the same port. A minute of stereo MP3 takes about 0.96 MB. Albums include separate MIDI files, scores and a playlist.
 
-To play six open-source libraries, including Gson and Alamofire, run `python -m souls examples --repositories` before starting the player. This optional download renders two symphonies and a subsystem album per release. Allow several minutes and extra disk space. See the [listening notes](docs/guide.md#listen-to-six-repositories) for timings and coverage.
+To play six open-source libraries, including Gson and Alamofire, run `python -m souls examples --repositories` before starting the player. This optional download renders one symphony and a subsystem album per release. Allow several minutes and extra disk space. See the [listening notes](docs/guide.md#listen-to-six-repositories) for timings and coverage.
 
 ## How does code become music?
 
-- **Melody** comes from operations, branches and how values move through a function. Rename the variables consistently and the theme can stay intact. Change a recursive step and a single note can move.
+- **Melody** comes from operations, branches and how values move through a function. Rename the variables consistently and the theme can stay intact. Change a recursive step and a single note can move. In larger projects the opening notes return over changing chords.
 - **Arrangement** gives related functions parts to play together. Shared helpers can answer callers. Loops can become harp patterns.
 - **Form** groups a large project into passages. A symphony selects representative voices. An album gives each subsystem room for its own track.
 

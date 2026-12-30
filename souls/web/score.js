@@ -3,14 +3,14 @@ import { $, request, time } from './ui.js'
 const sourceKey = t => t.sourceId || (t.trackNumber ? t.id.slice(0, t.id.lastIndexOf('/')) : t.id)
 
 function drawTheme({ cues, languageStudy }, index) {
-  const { theme, beats, reason, file, name, line } = cues[index]
+  const { theme, melody, beats, reason, file, name, line } = cues[index]
   $('subject').hidden = !theme || !beats
   if ($('subject').hidden) return
   $('reason').textContent = reason
   const previous = cues.slice(0, index).findLast((c) =>
     c.theme && (c.file !== file || c.name !== name || c.line !== line),
   )
-  const differences = previous
+  const differences = previous && !melody
     ? theme.flatMap((step, i) => step === previous.theme[i] ? [] : [i + 1])
     : []
   if (languageStudy) {
@@ -24,10 +24,15 @@ function drawTheme({ cues, languageStudy }, index) {
   } else {
     $('variation').textContent = differences.length === 1 ? 'Note ' + differences[0] + ' changes' : ''
   }
-  const points = theme.map((value, i) => [8 + 24 * i, 48 - value * 10])
-  $('contour').setAttribute('aria-label',
-    'Theme positions out of five, ' + theme.map((v) => v + 1).join(', '))
-  $('melody').setAttribute('points', points.map((p) => p.join(',')).join(' '))
+  // Repository scores include the performed scale degrees. Older recordings
+  // and small studies use the five positions of the source theme.
+  const contour = melody || theme
+  const points = contour.map((value, i) => [8 + 24 * i, 48 - (value ?? 0) * 40 / (melody ? 7 : 4)])
+  const description = melody ? 'Lead scale degrees, ' : 'Theme positions out of five, '
+  $('contour').setAttribute('aria-label', description +
+    contour.map((v, i) => beats[i] === null ? 'rest' : v + 1).join(', '))
+  const sounded = points.filter((_, i) => contour[i] !== null)
+  $('melody').setAttribute('points', sounded.map((p) => p.join(',')).join(' '))
   $('points').replaceChildren(...points.map(([x, y], i) => {
     const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
     dot.setAttribute('cx', x)
@@ -71,7 +76,7 @@ export function createScore(seek) {
   function highlight(cue) {
     if (!cue.beats || $('subject').hidden) return
     const beat = ((position - cue.time) * track.bpm) / 60
-    const i = cue.beats.findLastIndex((offset) => offset !== null && offset <= beat + 0.001)
+    const i = (cue.pulse || cue.beats).findLastIndex((offset) => offset !== null && offset <= beat + 0.001)
     const dot = beat < 8 ? $('points').children[i] : null
     if (dot === currentDot) return
     currentDot?.removeAttribute('aria-current')

@@ -1,13 +1,16 @@
 """Perform the package plan. A two-bar dialogue stays in one harmonic palette."""
 
-from math import sin, pi
+from math import pi, sin
 
 from .architecture import plan
-from .compose import ACCENT, CHORDS, FORMS, RHYTHMS, Score, coda
+from .compose import ACCENT, Score
 from .instruments import LEADS, PROGRAMS
+from .melody import CHORDS, SCALE, TARGET, harmony, line, rhythm
 
-# A section has a soloist and a partner. Keep at least half the phrases
-# in the native instrument. Let another player take over at package boundaries.
+COMPILER = "architecture-3"
+
+# Give each section a partner. Trade roles for a full period at a time
+# so the listener can follow the same timbre across several functions.
 PARTNERS = {
     "Toccata": ("g", "b", "p"),
     "Ostinato": ("h", "e", "g"),
@@ -23,122 +26,150 @@ LEVEL = {
     "b": 0.73,
     "g": 1.0,
     "e": 0.84,
-    "q": 0.65,
+    "q": 0.52,
     "c": 0.54,
     "s": 1.0,
     "o": 0.57,
 }
-# Rests leave space for the second instrument to be heard.
-SPACE = ((), (3, 4, 6, 7), (2, 7), (3, 6, 7, 8))
-BROKEN = (0, 0.75, 1.5, 2.25, 3.5, 4, 4.75, 5.5, 7)
-LILT = (0, 2 / 3, 4 / 3, 2, 10 / 3, 4, 16 / 3, 6, 20 / 3)
 
 
 def contour(voices, position):
-    """Voices without a solo contribute to the moving inner line and its level."""
+    """Even unfeatured voices shape the inner line and its dynamics."""
     if not voices:
-        return 2, 0.0
-    value = sum(v.theme.steps[position] for v in voices) / len(voices)
-    return round(value), value / 4
+        return 0.5
+    return sum(v.theme.steps[position] for v in voices) / (4 * len(voices))
 
 
-def harmony(home, phrases):
-    """A four-phrase arc. Decisions and changes of package redirect the chords."""
-    result = []
-    for offset in range(0, len(phrases), 4):
-        block = phrases[offset : offset + 4]
-        decisions = sum(min(4, v.branches) for p in block for v in p.group)
-        chord_index = (
-            home.form
-            + offset // 4
-            + block[0].family
-            + round(3 * decisions / max(1, sum(len(p.group) for p in block)))
-        )
-        progression = FORMS[chord_index % len(FORMS)]
-        result.extend(progression[j * 2 : j * 2 + 2] for j in range(len(block)))
-    result[-1] = "ga"
-    return result
-
-
-def accompaniment(play, phrase, t, root, chord, pool, level, sparse, swell):
-    """Bass and harmony stay identifiable to the five optional band arrangers."""
+def accompaniment(play, phrase, t, chord, level, opening, swell):
+    """The pianist outlines the chord. The strings connect it to the next bar."""
     kind = phrase.color
-    released = kind in ("Nocturne", "Counterpoint", "Antiphony")
-    play("p", t, root, 3.95, level * 0.94, -0.26)
-    for k, note in enumerate(chord):
-        delay = ((0.04, 0.82, 1.50) if released else (0.03, 0.08, 0.14))[k]
-        play("p", t + delay, note, 3.84 - delay, level * (0.48 if k != 2 else 0.34), -0.27)
-    if not sparse:
-        for k, note in enumerate((root + 12, chord[1], chord[2])):
-            play(
-                "s",
-                t - 0.13 + k * 0.035,
-                note,
-                4.06,
-                level * (0.57, 0.53, 0.39)[k],
-                (0.24, -0.18, 0.40)[k],
-            )
-    if swell:
-        play("s", t - 0.08, root, 4.12, level * 0.58, -0.13)
-    if kind == "Toccata" and not sparse:
-        # A short bouncing left hand underneath indexed and bit-level work.
-        play("u", t, root, 1.35, level * 0.76, -0.24)
-        play("u", t + 2.5, chord[0], 0.74, level * 0.55, -0.24)
-    elif kind == "Nocturne" and not sparse:
-        play("s", t - 0.06, chord[1] + 12, 3.9, level * 0.47, 0.36)
-    # A loop makes a pitched pattern. Its variable reuse and nesting set
-    # direction and meter. The left hand only uses the current chord.
-    if not sparse and (kind in ("Ostinato", "Étude", "Toccata") or phrase.lead.loops):
-        times = (0, 0.5, 1.5, 2, 3, 3.5)
-        if kind == "Ostinato":
-            times = (0, 2 / 3, 4 / 3, 2, 8 / 3, 10 / 3)
-        elif phrase.lead.depth > 1:
-            times = (0, 0.75, 1.5, 2.5, 3)
-        notes = (chord[0], chord[1], chord[2], chord[1] + 12)
-        loop = phrase.lead.loop or (0, 1, 0, 1)
-        for k, when in enumerate(times):
-            index = (0, 0, 2, 2, 0, 2)[k] + loop[k % len(loop)]
-            play("h", t + when, notes[index], 0.93, level * (0.8 if k % 3 == 0 else 0.61), -0.43)
-    position = 2 if t == 0 else 7
-    step, amount = contour(phrase.group, position)
-    # Keep this short line below the lead. The combined figure is audible even
-    # when the melody comes from one function among several hundred.
-    play("h", t + 2.5, pool[step] - 12, 1.24, level * (0.44 + amount * 0.35), -0.39)
+    rolling = kind in ("Nocturne", "Counterpoint", "Antiphony")
+    play("p", t, chord.bass, 3.95, level * 0.88, -0.26)
+    for k, note in enumerate(chord.piano):
+        delay = ((0.035, 0.67, 1.33) if rolling else (0.025, 0.05, 0.075))[k]
+        play("p", t + delay, note, 3.78 - delay, level * (0.43 if k != 2 else 0.31), -0.25)
+    if opening:
+        for k, when in enumerate(opening[1:4]):
+            play("h", t + when, chord.strings[k], 1.18, level * (0.70 - k * 0.07), -0.38)
+        # Fade the string bed in before the first change of harmony.
+        for k, note in enumerate(chord.strings):
+            play("s", t + 1.5 + k * 0.1, note, 2.4, level * 0.39, 0.3 - 0.25 * k)
+        return
+    for k, note in enumerate(chord.strings):
+        strength = level * (0.76, 0.59, 0.49)[k]
+        play("s", t - 0.16 + k * 0.03, note, 4.13, strength, (-0.22, 0.37, -0.38)[k])
+    play("s", t - 0.09, chord.bass, 4.05, level * (0.66 if swell else 0.46), 0.05)
+    slot = 2 if t == 0 else 7
+    center = contour(phrase.group, slot)
+    # Reuse of loop variables turns the arpeggio. Stay below the lead,
+    # rhythmically aligned to the same pulse, and stop before the chord change.
+    if kind == "Ostinato":
+        times = (2 / 3, 4 / 3, 8 / 3, 10 / 3)
+    elif kind in ("Étude", "Toccata") or phrase.lead.loops:
+        times = (0.75, 1.5, 2.25, 3)
+    else:
+        times = (1.5, 2.5)
+    order = phrase.lead.loop or (0, 1, 1, 0)
+    for k, when in enumerate(times):
+        degree = order[k % len(order)] + (1 if k in (1, 2) else 0)
+        if center > 0.5:
+            degree = 2 - degree
+        note = chord.strings[degree]
+        play("h", t + when, note, min(0.96, 3.92 - when), level * (0.49 + center * 0.19), -0.4)
     if phrase.background:
-        step, amount = contour(phrase.background, position)
-        play("p", t + 3.25, pool[step] - 12, 0.67, level * (0.25 + amount * 0.17), -0.23)
+        value = contour(phrase.background, slot)
+        note = chord.strings[round(2 * value)]
+        play("p", t + 3.25, note, 0.65, level * (0.22 + value * 0.15), -0.2)
 
 
 def soloist(phrase, local):
     solo = LEADS[phrase.lead.language][0]
     partners = [voice for voice in PARTNERS[phrase.color] if voice != solo]
     other = partners[phrase.family % len(partners)]
-    # Respond in the new section's colour, then pass the theme back.
-    if (phrase.family and local % 4 == 0) or local % 8 == 5:
+    if (local // 4 + phrase.family) % 4 == 2:
         return other, solo
     return solo, other
 
 
-def dialogue(play, pair, subject, voice, kind, level):
-    # Harmony moves under the answering motif. A shared callee retains its
-    # relative intervals across callers instead of repeating absolute pitches.
-    if kind in ("Parallel", "Counterpoint"):
-        times = (0.75, 2.0, 3.25, 4.75, 5.5, 7)
+def divide_beats(phrase, graph, index, pulse):
+    """Give an answer some of the soloist's beats, rather than a second clock."""
+    source = phrase.lead
+    subject, kind = phrase.reply, phrase.relation
+    if not index:
+        return None, "Opening", list(pulse), ()
+    if graph.recursive(source):
+        subject, kind = source, "Recursion"
+    elif source.asynchronous:
+        subject, kind = subject or source, "Parallel"
+    if not subject:
+        gaps = ()
     elif kind == "Recursion":
-        delay = min(subject.answers[0], 2)
-        times = (delay, delay + 0.75, 4 + delay, 4 + delay + 0.75)
-    elif kind == "Exchange":
-        times = (2.5, 3.25, 5.5, 6.25, 7)
+        delay = min(source.answers[0], 2)
+        gaps = (3, 4, 5 + delay, 6 + delay)
+    elif kind == "Parallel" or (phrase.color == "Counterpoint" and index % 4 == 1):
+        gaps = (3, 4, 6, 7)
     else:
-        times = (4.75, 5.5, 6.5)
+        gaps = ((6, 7), (3, 4, 7, 8), (7, 8), (3, 4))[index % 4]
+    rests = (6, 7) if index % 4 == 3 else ()
+    beats = [None if k in gaps or k in rests else t for k, t in enumerate(pulse)]
+    return subject, kind, beats, [pulse[k] for k in gaps]
+
+
+def dialogue(play, chords, subject, voice, times, level):
+    """A shared helper answers in chord tones near its original contour."""
+    previous = None
     for k, t in enumerate(times):
-        pool = CHORDS[pair[int(t // 4)]][2]
-        note = pool[subject.theme.steps[k]]
-        if voice in ("b", "h", "p", "e") and kind not in ("Parallel", "Counterpoint"):
-            note += 12
-        if voice in ("s", "c"):
-            note -= 12
-        play(voice, t, note, min(0.97, 4 - t % 4), LEVEL[voice] * level * (0.62 - 0.032 * k), 0.54)
+        chord = chords[int(t // 4)]
+        target = TARGET[subject.theme.steps[k]]
+        anchor = target if previous is None else previous
+        previous = min(
+            chord.tones,
+            key=lambda d: 2 * abs(d - target) + 3 * max(0, abs(d - anchor) - 2),
+        )
+        note = SCALE[previous] + (12 if voice in ("b", "h") else 0)
+        strength = LEVEL[voice] * level * (0.62 - 0.04 * k)
+        play(voice, t, note, min(0.8, 3.95 - t % 4), strength, 0.54)
+
+
+def sing(play, solo, melody, beats, times, energy, swell):
+    attacks = [t for t in beats if t is not None] + list(times) + [8]
+    for k, t in enumerate(beats):
+        if t is None:
+            continue
+        next_t = min(b for b in attacks if b > t)
+        length = min(4 - t % 4, 2, (next_t - t) * (0.97 if solo in ("o", "c", "s") else 1.24))
+        pitch = SCALE[melody[k]]
+        strength = ACCENT[k] * energy * LEVEL[solo]
+        play(solo, t, pitch, length, strength, 0.1)
+        if solo in ("s", "g", "q"):
+            doubling = "e" if solo == "g" else "p"
+            play(doubling, t + 0.018, pitch, length, strength * 0.37, 0.34)
+        if swell and k in (0, 2, 3, 5, 8):
+            play("p", t + 0.023, pitch + 12, length, strength * 0.40, 0.25)
+
+
+def close(score, opening):
+    """Repeat the actual opening over the tonic and resolve the last note."""
+    start = (score.bars - 2) * 4
+    first = score.cues[0]
+    beats = [*first["beats"][:5], 4, None, None, None]
+    tonic = 7 if first["melody"][4] > 3 else 0
+    melody = [*first["melody"][:5], tonic, None, None, None]
+    score.cue(
+        start, opening, "Return to the opening theme",
+        beats=beats, melody=melody, section="Coda", texture="Piano",
+    )
+    chord = CHORDS["d"]
+    for side in range(2):
+        time = start + 4 * side
+        for k, p in enumerate([chord.bass, *chord.piano]):
+            score.note("p", time + 0.022 * k, p, 3.85, 0.41 if k == 0 else 0.26, -0.2)
+        for p in chord.strings:
+            score.note("s", time - 0.18, p, 4, 0.32 if not side else 0.22, 0.23)
+    for k, t in enumerate(beats[:5]):
+        score.note("p", start + t, SCALE[melody[k]], min(1.4, 4 - t), 0.72 * ACCENT[k], 0.1)
+    score.note("p", start + 4, SCALE[tonic], 3.6, 0.65, 0.1)
+    score.note("b", start + 4.04, 74, 3.2, 0.21, 0.42)
 
 
 def symphony(project, title, home=None, bpm=None, part=None):
@@ -153,54 +184,38 @@ def symphony(project, title, home=None, bpm=None, part=None):
         home=home,
         quality=home.quality,
         bars=2 * len(phrases) + 2,
-        details={"compiler": "architecture-2", "architecture": stats},
+        details={"compiler": COMPILER, "architecture": stats},
     )
-    opening = phrases[0].lead
     chords = harmony(home, phrases)
     heard = set()
-    for i, (p, pair) in enumerate(zip(phrases, chords, strict=True)):
+    previous = ()
+    for i, p in enumerate(phrases):
         if not i or p.family != phrases[i - 1].family:
             local = 0
         v = p.lead
         heard.add(id(v))
         play = score.performer(i)
         solo, other = soloist(p, local)
-        subject, kind = p.reply, p.relation
-        if graph.recursive(v):
-            subject, kind = v, "Recursion"
-        elif v.asynchronous:
-            subject, kind = subject or v, "Parallel"
-        elif i and (i % 12 == 0 or i == len(phrases) - 1):
-            subject, kind = opening, "Reprise"
-        opening_phrase = local == 0
-        sparse = (opening_phrase and i == 0) or i % 16 in (8, 9)
-        swell = i % 8 in (5, 6) and not sparse
-        energy = (0.86 + 0.20 * sin(pi * i / len(phrases))) * (0.88, 0.97, 1.02, 0.91)[i % 4]
-        if i == 0:
-            subject, kind = None, "Opening"
-        elif subject:
+        pair = chords[2 * i : 2 * i + 2]
+        swell = i % 4 == 2
+        energy = (0.9 + 0.18 * sin(pi * i / len(phrases))) * (1, 0.9, 1.06, 0.9)[i % 4]
+        # Return to the period's first three notes over the same harmony.
+        motif = ()
+        pulse = rhythm(p, i % 4)
+        reprise = i > 0 and i % 12 == 0
+        if (swell or reprise) and i + 1 < len(phrases):
+            origin = 0 if reprise else i - 2
+            motif = score.cues[origin]["melody"][:3]
+            pulse = rhythm(phrases[origin], 0)
+        subject, kind, beats, times = divide_beats(p, graph, i, pulse)
+        if subject:
             heard.add(id(subject))
-        rhythm = RHYTHMS[v.theme.rhythm]
-        if p.color == "Ostinato" and i % 4 in (0, 1):
-            rhythm = LILT
-        elif p.color == "Toccata" and i % 4 in (0, 2):
-            rhythm = BROKEN
-        rests = SPACE[local % 4]
-        answer = kind
-        if subject and kind not in ("Parallel", "Recursion", "Reprise"):
-            if p.color == "Counterpoint" and local % 3 == 1:
-                answer = "Counterpoint"
-            elif p.color == "Antiphony" and local % 2 == 1:
-                answer = "Exchange"
-                rests = (3, 4, 6, 7, 8)
-        if answer in ("Parallel", "Counterpoint"):
-            rests = (1, 3, 6, 8)
-        beats = [None if k in rests else t for k, t in enumerate(rhythm)]
+        melody = line(v, beats, pair, previous, motif, swell)
+        previous = tuple(n for n in melody if n is not None)[-2:]
         detail = {
             "Opening": "Opening theme",
             "Recursion": "Recursive echo",
-            "Parallel": "Overlapping lines",
-            "Reprise": "Opening theme returns",
+            "Parallel": "Interleaved lines",
             "Caller": "Answer from caller",
             "Call": "Call and answer",
             "Shared call": "Shared motif",
@@ -212,6 +227,8 @@ def symphony(project, title, home=None, bpm=None, part=None):
             v,
             detail + " · " + PROGRAMS[solo][0],
             beats=beats,
+            pulse=list(pulse),
+            melody=melody,
             lead=PROGRAMS[solo][0],
             section=p.section,
             texture=p.color,
@@ -221,28 +238,18 @@ def symphony(project, title, home=None, bpm=None, part=None):
             support=subject.reference() if subject and subject is not v else None,
             response=PROGRAMS[other][0] if subject else None,
         )
-        for side, code in enumerate(pair):
-            root, chord, pool = CHORDS[code]
-            score.pools[2 * i + side] = pool
-            level = energy * ((0.6 if opening_phrase else 0.78) + 0.09 * side)
-            accompaniment(play, p, side * 4, root, chord, pool, level, sparse, swell)
+        if motif:
+            label = "The opening returns." if reprise else "The first three notes return."
+            score.cues[-1]["reason"] = f"{label} {v.theme.reason}"
+        for side, chord in enumerate(pair):
+            level = energy * (0.62, 0.72, 0.87, 0.73)[i % 4] * (1 + side * 0.08)
+            opening = pulse if i % 12 == 0 and not side else None
+            accompaniment(play, p, side * 4, chord, level, opening, swell)
         if subject:
-            dialogue(play, pair, subject, other, answer, energy)
-        attacks = [(k, t) for k, t in enumerate(beats) if t is not None]
-        for idx, (k, t) in enumerate(attacks):
-            next_t = attacks[idx + 1][1] if idx + 1 < len(attacks) else 8
-            pool = CHORDS[pair[int(t // 4)]][2]
-            pitch = pool[v.theme.steps[k]]
-            duration = min(
-                4 - t % 4, 1.86, (next_t - t) * (0.94 if solo in ("o", "c", "s") else 1.42)
-            )
-            strength = ACCENT[k] * energy * LEVEL[solo]
-            play(solo, t, pitch, duration, strength, 0.1)
-            if solo in ("s", "g", "q") or swell and k in (0, 3, 5):
-                play("p" if solo == "s" else "e", t + 0.014, pitch, duration, strength * 0.34, 0.34)
+            dialogue(play, pair, subject, other, times, energy)
+        sing(score.performer(i, 2000 + i), solo, melody, beats, times, energy, swell)
         local += 1
     stats["featuredVoices"] = len(heard)
-    coda(score, opening)
-    score.cues[-1].update(section="Coda", texture="Piano")
+    close(score, phrases[0].lead)
     score.notes.sort()
     return score

@@ -15,7 +15,7 @@ python -m pip install --only-binary=:all: -r requirements.txt
 # Optional. Download four pinned Python package versions.
 python -m souls examples --libraries
 
-# Optional. Build both symphonies and a subsystem album per release.
+# Optional. Build one symphony and a subsystem album per release.
 python -m souls examples --repositories
 
 # Watch this project. Omit --watch . to use the player without the watcher.
@@ -28,22 +28,21 @@ The player builds missing examples on first use. A Python-only setup gets Fibona
 
 ### Listen to six repositories
 
-After building with `--repositories`, open [Google UUID](http://127.0.0.1:8765/#google_uuid) and press **Play**. With repeat off, the player advances through the repositories in order. The three buttons under each title let you compare the music.
+After building with `--repositories`, open [Google UUID](http://127.0.0.1:8765/#google_uuid) and press **Play**. With repeat off, the player advances through the repositories in order. Choose a listening mode under the title.
 
-- **New score** gives each subsystem its own passage. Jump to a package below the waveform and open **View score** to see which functions play together. In [Gson](http://127.0.0.1:8765/#gson), try **Stream** at 3:35 to hear the clean guitar take over from the cello and piano.
-- **Old score** plays the first arrangement of the same release. Switching during playback crossfades to the same percentage of the other composition. The two scores can feature different functions at that point. Each recording starts in its own key unless you choose a key explicitly.
+- **Symphony** gives related files their own passages. Open **View score** to follow the lead and its replies. In [cJSON](http://127.0.0.1:8765/#cjson), listen for the guitar’s first three notes at 0:00 and again at 0:10. The second time, the line climbs higher. At 4:12 the piano brings the opening back to close the piece.
 - **Album** starts a sequence of standalone tracks. The transport moves within that album and stops at the end. Choose a track in the list, or select **Download album** for an offline ZIP with the original MP3s, MIDI files, cue sheets and playlist. **Export** saves the individual track with your current mix.
 
-| Release | Source files | Partial | New score | Old score | Album | Tracks |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Google UUID 1.6.0](https://github.com/google/uuid/tree/v1.6.0) | 21 | 0 | [2:17](http://127.0.0.1:8765/#google_uuid) | [1:57](http://127.0.0.1:8765/#google_uuid/old) | [4:24](http://127.0.0.1:8765/#google_uuid/album) | 3 |
-| [Gson 2.11.0](https://github.com/google/gson/tree/gson-parent-2.11.0) | 249 | 0 | [5:21](http://127.0.0.1:8765/#gson) | [6:57](http://127.0.0.1:8765/#gson/old) | [22:30](http://127.0.0.1:8765/#gson/album) | 9 |
-| [cJSON 1.7.18](https://github.com/DaveGamble/cJSON/tree/v1.7.18) | 101 | 38 | [4:20](http://127.0.0.1:8765/#cjson) | [6:57](http://127.0.0.1:8765/#cjson/old) | [8:26](http://127.0.0.1:8765/#cjson/album) | 3 |
-| [nlohmann/json 3.11.3](https://github.com/nlohmann/json/tree/v3.11.3) | 463 | 138 | [6:30](http://127.0.0.1:8765/#nlohmann_json) | [6:57](http://127.0.0.1:8765/#nlohmann_json/old) | [39:01](http://127.0.0.1:8765/#nlohmann_json/album) | 12 |
-| [Newtonsoft.Json 13.0.3](https://github.com/JamesNK/Newtonsoft.Json/tree/13.0.3) | 933 | 0 | [6:47](http://127.0.0.1:8765/#newtonsoft_json) | [6:57](http://127.0.0.1:8765/#newtonsoft_json/old) | [44:46](http://127.0.0.1:8765/#newtonsoft_json/album) | 12 |
-| [Alamofire 5.10.2](https://github.com/Alamofire/Alamofire/tree/5.10.2) | 98 | 0 | [5:07](http://127.0.0.1:8765/#alamofire) | [6:57](http://127.0.0.1:8765/#alamofire/old) | [17:31](http://127.0.0.1:8765/#alamofire/album) | 8 |
+| Release | Source files | Partial | Symphony | Album | Tracks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Google UUID 1.6.0](https://github.com/google/uuid/tree/v1.6.0) | 21 | 0 | [2:14](http://127.0.0.1:8765/#google_uuid) | [4:24](http://127.0.0.1:8765/#google_uuid/album) | 3 |
+| [Gson 2.11.0](https://github.com/google/gson/tree/gson-parent-2.11.0) | 249 | 0 | [5:19](http://127.0.0.1:8765/#gson) | [22:33](http://127.0.0.1:8765/#gson/album) | 9 |
+| [cJSON 1.7.18](https://github.com/DaveGamble/cJSON/tree/v1.7.18) | 101 | 38 | [4:20](http://127.0.0.1:8765/#cjson) | [8:24](http://127.0.0.1:8765/#cjson/album) | 3 |
+| [nlohmann/json 3.11.3](https://github.com/nlohmann/json/tree/v3.11.3) | 463 | 138 | [6:29](http://127.0.0.1:8765/#nlohmann_json) | [39:03](http://127.0.0.1:8765/#nlohmann_json/album) | 12 |
+| [Newtonsoft.Json 13.0.3](https://github.com/JamesNK/Newtonsoft.Json/tree/13.0.3) | 933 | 0 | [6:43](http://127.0.0.1:8765/#newtonsoft_json) | [44:46](http://127.0.0.1:8765/#newtonsoft_json/album) | 12 |
+| [Alamofire 5.10.2](https://github.com/Alamofire/Alamofire/tree/5.10.2) | 98 | 0 | [5:09](http://127.0.0.1:8765/#alamofire) | [17:33](http://127.0.0.1:8765/#alamofire/album) | 8 |
 
-Together these releases contain 1,865 eligible files under the [usual source filters](#data-and-limits). Partial C and C++ reads are marked in the score. The old scores are in `renders/Repository-Symphonies.m3u8`, the new ones in `renders/New-Symphonies.m3u8`. Each `renders/editions/<id>/album.m3u8` uses relative paths. Keep the MP3s next to their playlist. The tagged archives are checked against SHA-256 digests and cached in `.build/repositories/` for offline rebuilds and source viewing.
+Together these releases contain 1,865 eligible files under the [usual source filters](#data-and-limits). Partial C and C++ reads are marked in the score. Play the six symphonies in sequence with `renders/Repository-Symphonies.m3u8`. Each `renders/editions/<id>/album.m3u8` uses relative paths. Keep the MP3s next to their playlist. The tagged archives are checked against SHA-256 digests and cached in `.build/repositories/` for offline rebuilds and source viewing.
 
 ### Make your own album
 
@@ -57,7 +56,7 @@ For scale, a local run on one million synthetic Python lines across 50 equal-siz
 
 ### Hear different computations in the same language
 
-Choose the [architecture example folder](../examples/architecture) in Album mode. The three Python files use the same four function names. The range scan repeats a figure to follow its loops. The asynchronous request and response produce overlapping lines. The bouncing ball uses the intervals associated with multiplication and subtraction. Set the tempo to 80 BPM and select D minor to compare their rhythms and melodies on the same terms.
+Choose the [architecture example folder](../examples/architecture) in Album mode. The three Python files use the same four function names. The range scan repeats a figure to follow its loops. The asynchronous request and response take turns in the same phrase. The bouncing ball uses the intervals associated with multiplication and subtraction. Set the tempo to 80 BPM and select D minor to compare their rhythms and melodies on the same terms.
 
 ### Hear one algorithm in ten languages
 
@@ -89,7 +88,7 @@ Open [Sorting Variations](http://127.0.0.1:8765/#sorting) and choose **View scor
 | 0:48 | Quicksort uses the original name `order`. Its comparisons around a pivot produce a new opening. |
 | 1:12 | The first five notes of the original theme return over the closing chords. |
 
-The dots in **Main theme** show relative positions in a five-note palette. Filled dots mark lead notes. Hollow dots show where the accompaniment takes over. The moving highlight follows the lead in beats. Older recordings without theme data still play and show their original cues.
+In **Main theme**, the dots show the five positions used in short studies. For repository symphonies and album tracks they show the actual scale degrees of the lead, from the tonic up to the octave. Filled dots mark notes. Hollow dots mark spaces for a reply or a rest. Older recordings without theme data still play and show their original cues.
 
 Choose a **Style** under the track title. Each band plays the melody and harmonic progression of the selected codebase. Switch while playing or paused. You stay on the same beat, so the time in seconds can change. Try switching Fibonacci from Classical at 0:24 to EDM. You will hear the same recursive function at 0:16.
 
@@ -110,7 +109,7 @@ The listening times below use **Original**. Requests requires the optional `--li
 | Listen for | Where to find it |
 | --- | --- |
 | The loop and the recursive echoes | **Fibonacci** introduces the loop at 0:06. The melody returns at 0:24 and the echoes enter at 0:30. |
-| A change between releases | Select **Requests**, then **Hear the change**. Switch between 2.32.3 and 2.32.4 around 3:26 to compare the same passage. |
+| A change between releases | Select **Requests**, then **Hear the change**. Switch between 2.32.3 and 2.32.4 at 0:11 to compare the melody of `super_len`. |
 | A single algorithm in three languages | **Three Languages** starts with Python, changes to JavaScript at 0:24 and Rust at 0:48. |
 | A short experiment | **Fibonacci · Literal** plays the tokens of the recursive file. A newline creates a rest. |
 
@@ -161,7 +160,7 @@ python -m souls album examples/fibonacci https://github.com/serde-rs/json -o out
 2. **Follow the values.** [The binding analysis](../souls/logic.py) tracks parameters by position, locals by order and simple copies by their source. It checks for updates that feed back into a loop and for values returned from a calculation. Identifier spelling helps resolve references and supplies the labels in the score. Renaming a function consistently with its calls can leave every audio event identical. MIDI markers and the source fingerprint still change.
 3. **Compose the line.** [The theme generator](../souls/themes.py) assigns a nine-dimensional direction to each operation. Addition pulls up, subtraction pulls down, multiplication creates leaps and a loop adds a repeating pulse. For an operation seen `n` times, its weight is multiplied by `min(4, 1 + floor(log2(n)))`. The combined direction is divided by the square root of the sum of squared weights. The first 16 expression events nudge individual notes. Reversing operands in an order-sensitive calculation can invert part of the opening. The composer rounds to five positions, limits jumps and breaks up runs of identical notes.
 4. **Listen for larger relationships.** Some patterns give the subject a stronger shape than individual operations. Two states feeding a sum and two smaller recursive inputs added together share a leaping theme. Repeated multiplication can keep the same opening in an accumulator loop and a recursive product. Two calls on a halved input can send a line outward and back. Repeated comparisons partitioning values around a pivot can give it a contrasting turn. The rules use syntax and value relationships, with no lookup by algorithm name.
-5. **Arrange the ensemble.** [The arranger](../souls/compose.py) selects pitches from the current chord’s palette. Loop variables drive harp patterns. Simple decrements in recursive calls set up to two echo delays. A caller can quote the first three positions of a resolved helper’s theme. A unique definition in the same file takes precedence, followed by a unique definition in the project. Ambiguous targets are left open.
+5. **Arrange the ensemble.** In short studies [the arranger](../souls/compose.py) selects pitches from the current chord’s palette. Loop variables drive harp patterns. Simple decrements in recursive calls set up to two echo delays. A caller can quote the first three positions of a resolved helper’s theme. A unique definition in the same file takes precedence, followed by a unique definition in the project. Ambiguous targets are left open.
 
 For Fibonacci, the additive recurrence gives the positions `0 3 1 4 3 0 2 2 3`, counted from zero. In D minor the opening is D–A–F–C–A–D–G–G–A. Both implementations play that line. Their loop and recursive accompaniments differ.
 
@@ -175,9 +174,17 @@ While the new mix starts playing, the original waveform stays visible. A moment 
 
 Short studies give each function up to eight bars. Literal mode takes a single Python file of at most 200 lines and 3,000 tokens without import statements.
 
-For larger projects, the [architecture planner](../souls/architecture.py) first groups files by [role and package](../souls/modules.py). It ranks functions using distinct callers, cross-file references, outgoing connections, decisions, iteration, nesting, recursion and asynchronous work. It favours a variety of files and melodic contours. When production code is available, auxiliary code contributes a quieter inner part. The [orchestra](../souls/orchestra.py) gives the caller and its helper different instruments. Shared helpers can answer several callers with the same relative pitches. Loops can produce a rolling harp pattern and asynchronous sections can carry interleaved lines. Each phrase uses a limited palette drawn from its current chord.
+For larger projects, the [architecture planner](../souls/architecture.py) first groups files by [role and package](../souls/modules.py). It ranks functions using distinct callers, cross-file references, outgoing connections, decisions, iteration, nesting, recursion and asynchronous work. It favours a variety of files and melodic contours. When production code is available, auxiliary code contributes a quieter inner part. The percentage of loops, bit operations, arithmetic, guards, asynchronous work and nested decisions shapes the tempo. The default range is 72–98 BPM. You can override it.
 
-Duration targets follow a logarithmic curve between milestones, including 1:30 for 1,000 lines, 3:30 for 10,000 and 6:15 for 100,000. The compiler rounds to whole two-bar phrases, adds a two-bar return and leaves three seconds for the room to decay. It reserves enough headroom to keep a symphony within eight minutes at its original tempo and every available band tempo. The old score used 138 bars at most. That explains why five old performances run exactly 6:57 at 80 BPM.
+### A melody that returns
+
+The [melody planner](../souls/melody.py) works in eight-bar periods. Each function still contributes a nine-position theme. The planner maps those positions to scale degrees and compares possible paths through each two-bar phrase. It keeps the best path for each pair of recent notes. This lets it account for both a leap and the way the next note answers it. The cost favours the shape of the source, small intervals and a step back after a leap. Downbeats land on the chord. Shorter notes can pass between chord tones.
+
+Listen for the first three notes in bar five. They return over the same harmony, then another function continues the line. Longer pieces revisit the opening every twelve phrases. The final two bars quote the first five notes on piano and resolve to the nearest tonic. The closing cadence takes priority in a shortened period.
+
+The [orchestra](../souls/orchestra.py) gives the caller and its helper separate beats within the same pulse. Loop variables turn the harp figure. The strings keep common tones while the bass changes. The JSON cue retains the function’s nine positions in `theme`, the played scale degrees in `melody` (zero is the tonic, seven is the octave), and the lead’s offsets in `beats`. A null marks a rest in the lead. The `pulse` also includes slots available to the answering instrument.
+
+Duration targets follow a logarithmic curve between milestones, including 1:30 for 1,000 lines, 3:30 for 10,000 and 6:15 for 100,000. The compiler rounds to whole two-bar phrases, adds a two-bar return and leaves three seconds for the room to decay. It reserves enough headroom to keep a symphony within eight minutes at its original tempo and every available band tempo.
 
 The C++ renderer models piano and harp strings with decaying partials, celesta with resonant modes and bowed strings with a small detuned ensemble. The other bands add guitar pickups and amplifier filters, electric keys, bass, synthesized percussion and detuned oscillators. A stereo feedback network adds room reflections. No generative service, training data or sampled instrument library is used.
 

@@ -1,4 +1,4 @@
-"""Small offline checks for the comparison player and subsystem albums."""
+"""Small offline checks for the repository player and subsystem albums."""
 
 import io
 import json
@@ -40,7 +40,10 @@ class Architecture(unittest.TestCase):
         self.assertEqual(sum(c["voices"] + c["background"] for c in score.cues[:-1]), 5)
         renamed = {k: v.replace("decode", "read_back") for k, v in reversed(list(FILES.items()))}
         self.assertEqual(score.notes, compile_score(renamed, "New title").notes)
-        self.assertNotEqual(score.notes, compile_score(FILES, legacy=True).notes)
+        edited = {k: v.replace("x >> 4", "x * 4") for k, v in FILES.items()}
+        changed = compile_score(edited, home=score.home)
+        self.assertNotEqual(score.notes, changed.notes)
+        self.assertNotEqual([c["melody"] for c in score.cues], [c["melody"] for c in changed.cues])
 
     def test_duration_curve_and_band_limits(self):
         for bpm in range(72, 129):

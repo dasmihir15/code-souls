@@ -66,12 +66,8 @@ class MusicTests(unittest.TestCase):
                 compile_score(files)
 
     def test_tempo_and_duration(self):
-        # The legacy piece saturates here. The new curve still has room to grow.
         files = {"project.py": ("def main():\n    return 2\n" * 6000)}
         score = compile_score(files, bpm=72)
-        legacy = compile_score(files, bpm=72, legacy=True)
-        self.assertEqual(len(legacy.cues), 69)
-        self.assertLess(score.duration, legacy.duration)
         self.assertLessEqual(score.duration, 480)
         self.assertEqual(len(score.cues), 33)
         self.assertTrue(

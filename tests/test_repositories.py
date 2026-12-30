@@ -106,34 +106,55 @@ class RepositoryRecordings(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"ID3sample")
             path.with_suffix(".mid").write_bytes(b"MThd")
-            meta = dict(score.metadata(), notes=score.notes)
+            meta = dict(score.metadata(), notes=score.notes, bytes=path.stat().st_size)
             path.with_suffix(".json").write_text(json.dumps(meta))
             return meta
 
         with (
             patch("souls.catalog.TRACK_IDS", list(TITLES)),
-            patch("souls.catalog.example", return_value={"a.py": "def f(x): return x * x"}),
-            patch("souls.catalog.export", side_effect=render) as write,
+            patch(
+                "souls.catalog.repository_files",
+                return_value={"a.py": "def f(x): return x * x\n" * 4},
+            ),
+            patch("souls.albums.export", side_effect=render) as write,
         ):
             catalog.build_examples(include_repositories=True)
             catalog.build_examples(include_repositories=True)
-            self.assertEqual(write.call_count, 6)
+            # One symphony and a one-track album per release. A second run reuses both.
+            self.assertEqual(write.call_count, 12)
+            cache = catalog.RENDERS / "editions/gson/symphony.json"
+            cache.write_text('{"compiler":"outdated"}')
+            catalog.build_examples(include_repositories=True)
+            self.assertEqual(write.call_count, 14)
         status, result = get("/api/tracks")
         self.assertEqual(status, 200)
         items = json.loads(result)
-        self.assertEqual({t["id"]: t["title"] for t in items}, TITLES)
+        self.assertEqual({t["sourceId"]: t["title"] for t in items}, TITLES)
         for track in items:
             self.assertNotIn("notes", track)
-            name = track["id"]
+            self.assertNotIn("classic", track)
+            self.assertEqual(len(track["album"]["tracks"]), 1)
+            name = track["sourceId"]
+            self.assertEqual(track["id"], f"editions/{name}/symphony")
+            self.assertFalse((catalog.RENDERS / (name + ".mp3")).exists())
             self.assertEqual(track["repository"], catalog.REPOSITORIES[name].repo)
             self.assertTrue(track["version"])
             self.assertTrue(track["primaryLanguage"])
-            base = "/music/" + name
+            base = "/music/" + track["id"]
             self.assertEqual(get(base + ".mp3", "Range: bytes=0-2\r\n"), (206, b"ID3"))
             self.assertEqual(get(base + ".mid"), (200, b"MThd"))
             self.assertEqual(get(base + ".json")[0], 200)
             self.assertEqual(get(base + "/2-minor-jazz-15.mid")[0], 200)
         playlist = (catalog.RENDERS / "Repository-Symphonies.m3u8").read_text()
         self.assertEqual(
-            [s for s in playlist.splitlines() if s.endswith(".mp3")], [n + ".mp3" for n in TITLES]
+            [s for s in playlist.splitlines() if s.endswith(".mp3")],
+            [f"editions/{n}/symphony.mp3" for n in TITLES],
         )
+
+    def test_retired_files_do_not_reappear_as_a_second_recording(self):
+        catalog.RENDERS.mkdir()
+        for ext in ("mp3", "json", "mid"):
+            (catalog.RENDERS / f"gson.{ext}").write_text("{}")
+        self.assertEqual(list(catalog.catalog()), [])
+        self.assertEqual(get("/music/gson.mp3")[0], 404)
+        self.assertEqual(get("/music/gson/2-major.mid")[0], 404)

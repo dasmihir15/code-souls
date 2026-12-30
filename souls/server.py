@@ -38,7 +38,8 @@ LOCAL = r"local/[0-9a-f]{24}"
 EDITION = rf"editions/(?:{'|'.join(REPOSITORIES)})"
 ALBUM = rf"(?:{EDITION}|{LOCAL})"
 PART = rf"{ALBUM}/[0-9]{{2,5}}"
-SAVED = "|".join([*TRACK_IDS, LOCAL, PART, EDITION + "/symphony"])
+SINGLES = [name for name in TRACK_IDS if name not in REPOSITORIES]
+SAVED = "|".join([*SINGLES, LOCAL, PART, EDITION + "/symphony"])
 TUNED = re.compile(
     rf"/music/({SAVED}|live/[0-9a-f]{{24}})/([0-9]|1[01])-(minor|major)"
     rf"(?:-({'|'.join(STYLES)})-([1-9]|1[0-5]))?\.(wav|mp3|mid|json)"

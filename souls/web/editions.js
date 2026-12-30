@@ -11,24 +11,19 @@ export const albumTime = seconds => {
 export function locationOf(track, take) {
   const base = baseId(track)
   if (take.trackNumber) return base + '/album/' + take.trackNumber
-  return base + (track.classic === take ? '/old' : '')
+  return base
 }
 
 export function resolveRecording(tracks, link) {
-  const track = tracks.find(t => [baseId(t), t.id, baseId(t) + '/old', baseId(t) + '/album'].includes(link)
-    || link.startsWith(baseId(t) + '/album/'))
+  // Bookmarks for retired comparisons now open the same release's symphony.
+  const id = link.replace(/\/old$/, '')
+  const track = tracks.find(t => [baseId(t), t.id, baseId(t) + '/album'].includes(id)
+    || id.startsWith(baseId(t) + '/album/'))
   if (!track) return null
-  const n = link.split('/album/')[1]
-  const album = track.album && (link.endsWith('/album') || n !== undefined)
+  const n = id.split('/album/')[1]
+  const album = track.album && (id.endsWith('/album') || n !== undefined)
   const item = album && track.album.tracks.find(t => t.trackNumber === Number(n || 1))
-  return { track, take: link.endsWith('/old') && track.classic || track, item }
-}
-
-// Two symphonies can have different tempi and numbers of bars. Keep the same
-// fraction of the music when comparing, and the same offset into the decay.
-export function compareTime(seconds, from, to) {
-  const a = from.duration - 3, b = to.duration - 3
-  return seconds <= a ? seconds * b / a : Math.min(to.duration, b + seconds - a)
+  return { track, item }
 }
 
 export function createEditions(change) {
@@ -56,8 +51,7 @@ export function createEditions(change) {
     }
   }
 
-  $('latest').onclick = () => change(track)
-  $('classic').onclick = () => change(track.classic)
+  $('symphony').onclick = () => change(track)
   $('open-album').onclick = () => {
     if (take.trackNumber) $('album-view').scrollIntoView({ block: 'nearest' })
     else playItem(track.album.tracks[0])
@@ -119,9 +113,7 @@ export function createEditions(change) {
     $('now-track').hidden = !open
     $('album-view').hidden = !open
     if (!track.album) return
-    $('latest').setAttribute('aria-pressed', !open && take === track)
-    $('classic').hidden = !track.classic
-    $('classic').setAttribute('aria-pressed', take === track.classic)
+    $('symphony').setAttribute('aria-pressed', !open)
     $('open-album').textContent = 'Album · ' + track.album.tracks.length
     $('open-album').setAttribute('aria-pressed', open)
     if (!open) return
