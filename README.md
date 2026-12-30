@@ -2,13 +2,17 @@
 
 **What does a refactor sound like?** Code Souls turns source code into instrumental music. Play a repository, follow the function behind a phrase, or let the music change as you edit.
 
-Try [Sorting Variations](examples/sorting). Two ways to write merge sort share eight of their nine opening notes. Quicksort borrows the first function’s name and gets a different melody.
+**[Listen in your browser](https://codesouls.alchemistmkd.com/)** · [Hear cJSON on guitar](https://codesouls.alchemistmkd.com/#cjson) · [Explore the Gson album](https://codesouls.alchemistmkd.com/#gson/album)
+
+In [Sorting Variations](https://codesouls.alchemistmkd.com/#sorting), two ways to write merge sort share eight of their nine opening notes. At 0:48, quicksort borrows the first function’s name and gets a different melody. [Compare the source](examples/sorting).
 
 ![Three melodies from Sorting Variations. The merge sort rewrite raises the seventh note from A to B. Quicksort follows a different contour.](docs/sorting.svg)
 
 [Quick start](#quick-start) · [Listening guide](docs/guide.md) · [How the music works](docs/guide.md#how-the-music-works) · [Contribute](CONTRIBUTING.md)
 
 ## Quick start
+
+The website plays pre-recorded examples. To compose music from your own code, run the player locally.
 
 Use **Python 3.14**, Git, a C++17 compiler available as `c++`, and FFmpeg with the `libmp3lame` encoder. The following commands work in a macOS or Linux shell. On macOS the Xcode Command Line Tools provide the compiler. On Ubuntu the `g++` and `ffmpeg` packages provide the audio tools.
 
