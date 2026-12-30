@@ -4,6 +4,8 @@
 
 **[Listen in your browser](https://codesouls.alchemistmkd.com/)** · [Hear cJSON on guitar](https://codesouls.alchemistmkd.com/#cjson) · [Explore the Gson album](https://codesouls.alchemistmkd.com/#gson/album)
 
+**Code Souls runs locally on your machine.** Your source code and generated music are never uploaded by Code Souls. No account, cloud processing or AI API is required. [Where your code goes](#where-your-code-goes)
+
 In [Sorting Variations](https://codesouls.alchemistmkd.com/#sorting), two ways to write merge sort share eight of their nine opening notes. At 0:48, quicksort borrows the first function’s name and gets a different melody. [Compare the source](examples/sorting).
 
 ![Three melodies from Sorting Variations. The merge sort rewrite raises the seventh note from A to B. Quicksort follows a different contour.](docs/sorting.svg)
@@ -61,7 +63,11 @@ The same inputs, settings and compiler environment produce the same score. Simil
 
 ## Where your code goes
 
-The player runs on this machine. It sends files to a loopback server and analyzes their syntax without running the submitted project. Fetching public repositories and optional package examples uses the network. Keep the server local. File paths, names and token values can appear in saved scores and MIDI markers. Review exports before sharing. See [data and limits](docs/guide.md#data-and-limits).
+When you choose local files or paste code, the browser sends the source to the Code Souls server on your own computer (`127.0.0.1`). The compiler reads the code without running your project and generates the music locally. Keep the server local.
+
+Once installed, you can compose from local files offline. Importing a public GitHub repository or downloading optional examples uses the network. When reading history from a partial clone, Git may fetch missing data from the remote.
+
+Saved scores and MIDI markers can include file paths, function names and token values. Review exports before sharing them. See [data and limits](docs/guide.md#data-and-limits).
 
 ## Contribute
 
