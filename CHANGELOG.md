@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 — 2026-12-30
 
-### Initial release
+### First source release
 
 - Compose music from Python syntax trees or nine optional Tree-sitter grammars.
 - Shape repository melodies around recurring phrases, chord tones and answers between instruments.
